@@ -120,6 +120,16 @@ class TestFixedCalculateMinimumEnclosingBbox:
         result = _fixed_calculate_minimum_enclosing_bbox(bboxes)
         np.testing.assert_array_equal(result, [5, 15, 35, 45])
 
+    def test_numpy_array_input(self):
+        bboxes = np.array([[10, 20, 30, 40], [5, 15, 35, 45]])
+        result = _fixed_calculate_minimum_enclosing_bbox(bboxes)
+        np.testing.assert_array_equal(result, [5, 15, 35, 45])
+
+    def test_empty_numpy_array_returns_degenerate_bbox(self):
+        result = _fixed_calculate_minimum_enclosing_bbox(np.empty((0, 4)))
+        assert result is not None
+        np.testing.assert_array_equal(result, [0, 0, 0, 0])
+
     def test_empty_list_returns_degenerate_bbox(self):
         """Verify empty list returns a degenerate bbox instead of raising.
 

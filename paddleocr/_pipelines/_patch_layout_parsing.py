@@ -81,14 +81,27 @@ def _fixed_calculate_minimum_enclosing_bbox(bboxes):
     raising ValueError when the list is empty, allowing the caller to
     continue without crashing.
     """
-    if not bboxes:
+    if bboxes is None:
         logger.debug(
             "calculate_minimum_enclosing_bbox received an empty list; "
             "returning a degenerate bounding box"
         )
         return np.array([0, 0, 0, 0])
 
-    bboxes_array = np.array(bboxes)
+    bboxes_array = np.asarray(bboxes)
+    if bboxes_array.size == 0:
+        logger.debug(
+            "calculate_minimum_enclosing_bbox received an empty list; "
+            "returning a degenerate bounding box"
+        )
+        return np.array([0, 0, 0, 0])
+
+    if bboxes_array.ndim == 1:
+        if bboxes_array.shape[0] != 4:
+            raise ValueError("Bounding boxes must have shape (N, 4).")
+        bboxes_array = bboxes_array.reshape(1, 4)
+    elif bboxes_array.ndim != 2 or bboxes_array.shape[1] != 4:
+        raise ValueError("Bounding boxes must have shape (N, 4).")
 
     min_x = np.min(bboxes_array[:, 0])
     min_y = np.min(bboxes_array[:, 1])
